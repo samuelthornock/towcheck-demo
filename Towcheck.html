@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TowCheck — Prototype</title>
+  <style>
+    :root{
+      --bg:#0b0c0f;
+      --card:#12141a;
+      --muted:#9aa3b2;
+      --text:#eef1f6;
+      --line:#232736;
+      --btn:#2a2f45;
+      --btn2:#1a1e2b;
+      --good:#2dd4bf;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --shadow: 0 16px 40px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% 0%, #1b2140 0%, var(--bg) 55%) fixed;
+      color: var(--text);
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+    .wrap{
+      width:min(980px, 100%);
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:16px;
+      align-items:start;
+    }
+    .top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:0 8px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      color:var(--text);
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:50%;
+      background:linear-gradient(180deg, #7c3aed, #22c55e);
+      box-shadow:0 0 0 4px rgba(124,58,237,.18);
+    }
+    .shell{
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:18px;
+    }
+    @media (max-width: 860px){
+      .shell{ grid-template-columns: 1fr; }
+    }
+    .phone{
+      width:360px;
+      height:740px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: 34px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      box-shadow: var(--shadow);
+      position:relative;
+      padding:18px;
+      margin:auto;
+    }
+    .screen{
+      position:absolute;
+      inset:18px;
+      border-radius: 26px;
+      background: rgba(18,20,26,.92);
+      border:1px solid rgba(255,255,255,.06);
+      overflow:hidden;
+      display:none;
+    }
+    .screen.active{ display:block; }
+    .content{
+      padding:18px;
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .hdr{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding-bottom:6px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .hdr .title{ font-weight:700; }
+    .link{
+      background:none;border:none;color:#b7c0ff;
+      cursor:pointer;font-size:13px;padding:6px 8px;border-radius:10px;
+    }
+    .link:hover{ background:rgba(183,192,255,.12); }
+    h1,h2{ margin:0; line-height:1.1; }
+    h1{ font-size:28px; letter-spacing:-.2px; }
+    h2{ font-size:18px; color:var(--text); }
+    p{ margin:0; color:var(--muted); font-size:14px; line-height:1.45; }
+    .card{
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      padding:14px;
+    }
+    .btn{
+      width:100%;
+      border:1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(124,58,237,.75), rgba(124,58,237,.45));
+      color:var(--text);
+      padding:14px 14px;
+      border-radius: 16px;
+      cursor:pointer;
+      font-weight:650;
+      font-size:15px;
+    }
+    .btn:hover{ filter:brightness(1.05); }
+    .btn.secondary{
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .row{
+      display:flex; gap:10px;
+    }
+    .row > *{ flex:1; }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.08);
+      color:var(--muted);
+      background: rgba(0,0,0,.18);
+      width:fit-content;
+    }
+    .statusDot{
+      width:8px;height:8px;border-radius:50%;
+      background: var(--warn);
+      box-shadow:0 0 0 4px rgba(251,191,36,.15);
+    }
+    .statusDot.bad{ background: var(--bad); box-shadow:0 0 0 4px rgba(251,113,133,.15); }
+    .statusDot.good{ background: var(--good); box-shadow:0 0 0 4px rgba(45,212,191,.15); }
+
+    label{ font-size:12px; color:var(--muted); display:block; margin-bottom:6px; }
+    input, select, textarea{
+      width:100%;
+      background: rgba(0,0,0,.25);
+      border:1px solid rgba(255,255,255,.10);
+      color:var(--text);
+      padding:12px 12px;
+      border-radius: 14px;
+      outline:none;
+      font-size:14px;
+    }
+    textarea{ min-height:92px; resize:none; }
+    .mini{
+      font-size:12px; color:var(--muted);
+    }
+    .footer{
+      margin-top:auto;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .steps{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .step{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.06);
+      background: rgba(255,255,255,.02);
+    }
+    .num{
+      width:22px;height:22px;border-radius:7px;
+      display:grid;place-items:center;
+      background: rgba(183,192,255,.16);
+      border:1px solid rgba(183,192,255,.20);
+      color:#cdd3ff;
+      font-weight:700;
+      font-size:12px;
+      flex:0 0 auto;
+    }
+    .step b{ display:block; font-size:13px; margin-bottom:2px; }
+    .sidebar{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      padding:8px;
+      color:var(--muted);
+    }
+    .sidebar .box{
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+      padding:14px;
+    }
+    .sidebar h3{
+      margin:0 0 8px 0;
+      font-size:14px;
+      color:var(--text);
+    }
+    .sidebar ul{ margin:8px 0 0 16px; padding:0; }
+    .sidebar li{ margin:6px 0; font-size:13px; line-height:1.35; }
+    code.kbd{
+      background: rgba(0,0,0,.25);
+      border:1px solid rgba(255,255,255,.10);
+      padding:2px 6px;
+      border-radius: 8px;
+      font-size:12px;
+      color:var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><span class="dot"></span> TowCheck <span style="color:var(--muted);font-weight:600;">prototype</span></div>
+      <div class="mini">Tip: use the buttons on the phone to navigate.</div>
+    </div>
+
+    <div class="shell">
+      <div class="phone" aria-label="Phone prototype">
+        <!-- SCREEN 1: START -->
+        <section class="screen active" id="s-start">
+          <div class="content">
+            <div class="hdr">
+              <div class="title">TowCheck</div>
+              <button class="link" data-go="s-intake">Skip demo</button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <h1>Just got towed?</h1>
+              <p>Check legality, detect overcharges, and generate a refund packet in minutes.</p>
+            </div>
+
+            <div class="card">
+              <div class="pill"><span class="statusDot"></span> Average time: 6–10 minutes</div>
+              <div style="height:10px;"></div>
+              <div class="steps">
+                <div class="step">
+                  <div class="num">1</div>
+                  <div><b>Quick intake</b><span class="mini">Location, time, receipt photo</span></div>
+                </div>
+                <div class="step">
+                  <div class="num">2</div>
+                  <div><b>Rule check</b><span class="mini">Local caps, notice, signage</span></div>
+                </div>
+                <div class="step">
+                  <div class="num">3</div>
+                  <div><b>Refund packet</b><span class="mini">Demand + complaint-ready docs</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="footer">
+              <button class="btn" data-go="s-intake">I was towed</button>
+              <div class="row">
+                <button class="btn secondary" data-go="s-intake" data-prefill="fees">Check fees only</button>
+                <button class="btn secondary" data-go="s-intake" data-prefill="find">Find my car</button>
+              </div>
+              <p class="mini">Not legal advice. This demo shows product flow only.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 2: INTAKE -->
+        <section class="screen" id="s-intake">
+          <div class="content">
+            <div class="hdr">
+              <button class="link" data-go="s-start">Back</button>
+              <div class="title">Tow details</div>
+              <button class="link" data-go="s-result">Next</button>
+            </div>
+
+            <div class="card">
+              <label>Where were you towed from?</label>
+              <input id="loc" placeholder="e.g., 1200 Main St, Denver" />
+
+              <div style="height:10px"></div>
+
+              <div class="row">
+                <div>
+                  <label>Date</label>
+                  <input id="date" type="date" />
+                </div>
+                <div>
+                  <label>Time</label>
+                  <input id="time" type="time" />
+                </div>
+              </div>
+
+              <div style="height:10px"></div>
+
+              <label>How much did you pay (or were quoted)?</label>
+              <input id="amt" placeholder="$380" />
+
+              <div style="height:10px"></div>
+
+              <label>Receipt / ticket (demo)</label>
+              <input type="text" placeholder="Paste receipt notes here (demo)" />
+              <p class="mini" style="margin-top:8px;">In the real app, this is photo upload + OCR fee parsing.</p>
+            </div>
+
+            <div class="footer">
+              <button class="btn" data-go="s-result">Run legality + fee check</button>
+              <p class="mini">We’ll ask for signage photos next (optional).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: RESULT -->
+        <section class="screen" id="s-result">
+          <div class="content">
+            <div class="hdr">
+              <button class="link" data-go="s-intake">Back</button>
+              <div class="title">Result</div>
+              <button class="link" data-go="s-packet">Packet</button>
+            </div>
+
+            <div class="card">
+              <div class="pill"><span class="statusDot bad"></span> Likely unlawful fees</div>
+              <div style="height:10px"></div>
+              <h2>Potential issues detected</h2>
+              <ul style="margin:10px 0 0 16px; padding:0; color:var(--muted); font-size:13px; line-height:1.45;">
+                <li>Charges appear above local cap for non-consensual private-property tow (demo).</li>
+                <li>Storage fee begins same day as tow (often restricted) (demo).</li>
+                <li>Receipt missing itemization fields commonly required (demo).</li>
+              </ul>
+              <div style="height:10px"></div>
+              <p class="mini">Demo only — real logic depends on city/state rules + signage/notice facts.</p>
+            </div>
+
+            <div class="card">
+              <h2>Next steps</h2>
+              <div style="height:8px"></div>
+              <div class="steps">
+                <div class="step">
+                  <div class="num">1</div>
+                  <div><b>Capture evidence</b><span class="mini">Signage + lot entrance photos</span></div>
+                </div>
+                <div class="step">
+                  <div class="num">2</div>
+                  <div><b>Generate demand</b><span class="mini">Refund request with fee breakdown</span></div>
+                </div>
+                <div class="step">
+                  <div class="num">3</div>
+                  <div><b>Escalate if needed</b><span class="mini">Regulator / small-claims packet</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="footer">
+              <button class="btn" data-go="s-packet">Generate refund packet</button>
+              <button class="btn secondary" data-go="s-status">Track status</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 4: PACKET -->
+        <section class="screen" id="s-packet">
+          <div class="content">
+            <div class="hdr">
+              <button class="link" data-go="s-result">Back</button>
+              <div class="title">Refund packet</div>
+              <button class="link" data-go="s-status">Send</button>
+            </div>
+
+            <div class="card">
+              <h2>Packet contents (demo)</h2>
+              <ul style="margin:10px 0 0 16px; padding:0; color:var(--muted); font-size:13px; line-height:1.45;">
+                <li>Demand letter (refund + deadline)</li>
+                <li>Fee comparison (receipt vs cap)</li>
+                <li>Evidence checklist + photo log</li>
+                <li>Complaint draft (regulator / city)</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <label>Send to (demo)</label>
+              <input placeholder="Tow company email or mailing address" />
+              <div style="height:10px"></div>
+              <label>Notes</label>
+              <textarea placeholder="Add any facts you want included (demo)"></textarea>
+              <p class="mini" style="margin-top:8px;">In the real product: e-sign + certified mail option + regulator filing.</p>
+            </div>
+
+            <div class="footer">
+              <button class="btn" data-go="s-status">Mark as sent</button>
+              <button class="btn secondary" data-go="s-status">I already paid — send under protest</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 5: STATUS -->
+        <section class="screen" id="s-status">
+          <div class="content">
+            <div class="hdr">
+              <button class="link" data-go="s-packet">Back</button>
+              <div class="title">Case status</div>
+              <button class="link" data-go="s-start">Home</button>
+            </div>
+
+            <div class="card">
+              <div class="pill"><span class="statusDot"></span> Waiting for response (demo)</div>
+              <div style="height:10px"></div>
+              <h2>Timeline</h2>
+              <ul style="margin:10px 0 0 16px; padding:0; color:var(--muted); font-size:13px; line-height:1.45;">
+                <li>Day 0: Packet generated</li>
+                <li>Day 0: Marked as sent</li>
+                <li>Day 7: Follow-up reminder</li>
+                <li>Day 14: Escalation option unlocks</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h2>Escalate</h2>
+              <p class="mini" style="margin-top:8px;">If no response, generate small-claims / regulator filing packet (demo).</p>
+              <div style="height:10px"></div>
+              <button class="btn secondary" data-go="s-result">View issues again</button>
+            </div>
+
+            <div class="footer">
+              <button class="btn" data-go="s-start">Start a new tow</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="sidebar">
+        <div class="box">
+          <h3>How to use this for your meeting</h3>
+          <ul>
+            <li>Open this file locally in Chrome.</li>
+            <li>Click through the flow on the phone.</li>
+            <li>Screenshot 3–4 screens for a one-pager.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Minimal edits (copy/paste)</h3>
+          <ul>
+            <li>Rename <b>TowCheck</b> (search for “TowCheck”).</li>
+            <li>Change the demo issues list on the Result screen.</li>
+            <li>Update the “Packet contents” list.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Optional: keyboard nav</h3>
+          <p class="mini">Not included. If you want it, tell me and I’ll add <code class="kbd">←</code> and <code class="kbd">→</code> navigation.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function show(id){
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+      window.location.hash = id;
+    }
+
+    // Restore from hash
+    if (window.location.hash){
+      const id = window.location.hash.replace('#','');
+      if (document.getElementById(id)) show(id);
+    }
+
+    // Click navigation
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-go]');
+      if (!btn) return;
+      const target = btn.getAttribute('data-go');
+
+      // tiny demo prefill behavior
+      const prefill = btn.getAttribute('data-prefill');
+      if (target === 's-intake' && prefill){
+        setTimeout(() => {
+          const loc = document.getElementById('loc');
+          const amt = document.getElementById('amt');
+          if (prefill === 'fees') { if (amt) amt.value = '$'; }
+          if (prefill === 'find') { if (loc) loc.value = 'Parking lot / last known address'; }
+        }, 30);
+      }
+
+      show(target);
+    });
+  </script>
+</body>
+</html>
